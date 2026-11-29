@@ -1,5 +1,6 @@
 package tn.esprim.GestionDesFoyer.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.Set;
@@ -19,6 +20,7 @@ public class Bloc {
     @ManyToOne
     private Foyer foyer;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "bloc")
     private Set<Chambre> chambres;
 }

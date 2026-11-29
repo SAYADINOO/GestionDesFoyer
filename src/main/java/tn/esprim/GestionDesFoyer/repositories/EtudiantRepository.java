@@ -6,4 +6,5 @@ import tn.esprim.GestionDesFoyer.entities.Etudiant;
 
 @Repository
 public interface EtudiantRepository extends JpaRepository<Etudiant, Long> {
+    java.util.Optional<Etudiant> findByCin(Long cin);
 }

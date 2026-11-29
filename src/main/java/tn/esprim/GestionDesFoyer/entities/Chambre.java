@@ -24,6 +24,6 @@ public class Chambre {
     @ManyToOne
     private Bloc bloc;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "chambre", cascade = CascadeType.ALL)
     private Set<Reservation> reservations;
 }

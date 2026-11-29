@@ -28,6 +28,11 @@ public class EtudiantServiceImpl implements IEtudiantService {
     }
 
     @Override
+    public List<Etudiant> addEtudiants(List<Etudiant> etudiants) {
+        return etudiantRepository.saveAll(etudiants);
+    }
+
+    @Override
     public Etudiant updateEtudiant(Etudiant etudiant) {
         return etudiantRepository.save(etudiant);
     }

@@ -3,6 +3,9 @@ package tn.esprim.GestionDesFoyer.entities;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.Set;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 @Entity
 @Getter
@@ -12,9 +15,15 @@ import java.util.Set;
 public class Reservation {
     @Id
     private String idReservation;
-    private String anneeUniversitaire;
+    @Temporal(TemporalType.DATE)
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date anneeUniversitaire;
     private Boolean estValide;
 
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<Etudiant> etudiants;
+
+    @JsonIgnore
+    @ManyToOne
+    private Chambre chambre;
 }

@@ -12,9 +12,10 @@ public class Universite {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idUniversite;
+    @Column(unique = true, nullable = false)
     private String nomUniversite;
     private String adresse;
 
-    @OneToOne
+    @OneToOne(mappedBy = "universite")
     private Foyer foyer;
 }
