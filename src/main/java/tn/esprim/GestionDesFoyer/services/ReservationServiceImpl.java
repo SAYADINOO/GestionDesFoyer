@@ -72,11 +72,7 @@ public class ReservationServiceImpl implements IReservationService {
         chambres.addAll(chambreRepository.findByBlocIdBlocAndTypeC(idBloc, TypeChambre.TRIPLE));
 
         for (Chambre chambre : chambres) {
-            int capaciteChambre = switch (chambre.getTypeC()) {
-                case SIMPLE -> 1;
-                case DOUBLE -> 2;
-                case TRIPLE -> 3;
-            };
+            int capaciteChambre = GestionCapaciteChambre.capaciteMaximale(chambre.getTypeC());
             String idReservation = chambre.getNumeroChambre() + "-" + bloc.getNomBloc() + "-"
                     + debutAnneeUniversitaire.getYear() + "-" + (debutAnneeUniversitaire.getYear() + 1);
             Reservation reservation = reservationRepository.findById(idReservation).orElse(null);

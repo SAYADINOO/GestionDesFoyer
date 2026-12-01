@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprim.GestionDesFoyer.entities.Chambre;
-import tn.esprim.GestionDesFoyer.entities.Reservation;
 import tn.esprim.GestionDesFoyer.entities.TypeChambre;
 import tn.esprim.GestionDesFoyer.repositories.ChambreRepository;
 import tn.esprim.GestionDesFoyer.repositories.ReservationRepository;
@@ -12,7 +11,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
-import java.util.Set;
 
 @Service
 @AllArgsConstructor
@@ -67,7 +65,7 @@ public class ChambreServiceImpl implements IChambreService {
         Date debut = asDate(debutAnneeUniversitaire());
         return chambreRepository.findByBlocFoyerUniversiteNomUniversite(nomUniversite).stream()
                 .filter(chambre -> chambre.getTypeC() == typeC)
-                .filter(chambre -> placesOccupees(chambre, debut) == 0)
+                .filter(chambre -> GestionCapaciteChambre.placesOccupees(chambre, debut) == 0)
                 .toList();
     }
 
@@ -76,21 +74,8 @@ public class ChambreServiceImpl implements IChambreService {
     public List<Chambre> getChambresNonReserveesAnneeUniversitaireActuelle() {
         Date debut = asDate(debutAnneeUniversitaire());
         return chambreRepository.findAll().stream()
-                .filter(chambre -> placesOccupees(chambre, debut) == 0)
+                .filter(chambre -> GestionCapaciteChambre.placesOccupees(chambre, debut) == 0)
                 .toList();
-    }
-
-    private int placesOccupees(Chambre chambre, Date debutAnnee) {
-        Set<Reservation> chambreReservations = chambre.getReservations();
-        if (chambreReservations == null || chambreReservations.isEmpty()) {
-            return 0;
-        }
-        return chambreReservations.stream()
-                .filter(reservation -> Boolean.TRUE.equals(reservation.getEstValide()))
-                .filter(reservation -> reservation.getAnneeUniversitaire() != null
-                        && reservation.getAnneeUniversitaire().equals(debutAnnee))
-                .mapToInt(reservation -> reservation.getEtudiants() == null ? 0 : reservation.getEtudiants().size())
-                .sum();
     }
 
     private LocalDate debutAnneeUniversitaire() {
