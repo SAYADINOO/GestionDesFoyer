@@ -76,14 +76,15 @@ public class ReservationServiceImpl implements IReservationService {
             String idReservation = chambre.getNumeroChambre() + "-" + bloc.getNomBloc() + "-"
                     + debutAnneeUniversitaire.getYear() + "-" + (debutAnneeUniversitaire.getYear() + 1);
             Reservation reservation = reservationRepository.findById(idReservation).orElse(null);
-            int occupants = reservation != null && Boolean.TRUE.equals(reservation.getEstValide())
-                    ? reservation.getEtudiants().size() : 0;
+            int occupants = GestionCapaciteChambre.placesOccupees(chambre, dateAnneeUniversitaire);
             if (occupants >= capaciteChambre) {
                 continue;
             }
-            if (reservation == null || !Boolean.TRUE.equals(reservation.getEstValide())) {
+            if (reservation == null) {
                 reservation = new Reservation();
                 reservation.setIdReservation(idReservation);
+            }
+            if (!Boolean.TRUE.equals(reservation.getEstValide())) {
                 reservation.setAnneeUniversitaire(dateAnneeUniversitaire);
                 reservation.setEstValide(true);
                 reservation.setEtudiants(new LinkedHashSet<>());
@@ -93,6 +94,7 @@ public class ReservationServiceImpl implements IReservationService {
                 reservation.setEtudiants(new LinkedHashSet<>());
             }
             reservation.getEtudiants().add(etudiant);
+            reservation = reservationRepository.save(reservation);
             if (etudiant.getReservations() == null) {
                 etudiant.setReservations(new LinkedHashSet<>());
             }
@@ -100,7 +102,7 @@ public class ReservationServiceImpl implements IReservationService {
             chambre.setReservations(chambre.getReservations() == null
                     ? new LinkedHashSet<>() : chambre.getReservations());
             chambre.getReservations().add(reservation);
-            return reservationRepository.save(reservation);
+            return reservation;
         }
         throw new IllegalStateException("Aucune place disponible dans les chambres du bloc " + idBloc + ".");
     }
@@ -112,14 +114,16 @@ public class ReservationServiceImpl implements IReservationService {
                 .orElseThrow(() -> new EntityNotFoundException("Aucune réservation active pour le CIN " + cinEtudiant));
         Etudiant etudiant = etudiantRepository.findByCin(cinEtudiant)
                 .orElseThrow(() -> new EntityNotFoundException("Étudiant introuvable, CIN : " + cinEtudiant));
-        reservation.setEstValide(false);
         if (reservation.getEtudiants() != null) {
             reservation.getEtudiants().remove(etudiant);
         }
         if (etudiant.getReservations() != null) {
             etudiant.getReservations().remove(reservation);
         }
-        reservation.setChambre(null);
+        if (reservation.getEtudiants() == null || reservation.getEtudiants().isEmpty()) {
+            reservation.setEstValide(false);
+            reservation.setChambre(null);
+        }
         etudiantRepository.save(etudiant);
         return reservationRepository.save(reservation);
     }
@@ -127,8 +131,11 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     public List<Reservation> getReservationParAnneeUniversitaireEtNomUniversite(
             Date anneeUniversite, String nomUniversite) {
+        LocalDate date = java.time.Instant.ofEpochMilli(anneeUniversite.getTime())
+                .atZone(ZoneId.systemDefault()).toLocalDate();
+        int annee = date.getMonthValue() >= 9 ? date.getYear() : date.getYear() - 1;
         return reservationRepository.findByAnneeUniversitaireAndChambreBlocFoyerUniversiteNomUniversite(
-                anneeUniversite, nomUniversite);
+                asDate(LocalDate.of(annee, 9, 1)), nomUniversite);
     }
 
     static LocalDate debutAnneeUniversitaire() {
@@ -138,6 +145,6 @@ public class ReservationServiceImpl implements IReservationService {
     }
 
     static Date asDate(LocalDate date) {
-        return Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        return java.sql.Date.valueOf(date);
     }
 }

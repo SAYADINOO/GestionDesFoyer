@@ -29,7 +29,9 @@ final class GestionCapaciteChambre {
         }
         return reservations.stream()
                 .filter(reservation -> Boolean.TRUE.equals(reservation.getEstValide()))
-                .filter(reservation -> debutAnneeUniversitaire.equals(reservation.getAnneeUniversitaire()))
+                .filter(reservation -> reservation.getAnneeUniversitaire() != null
+                        && new java.sql.Date(debutAnneeUniversitaire.getTime()).toLocalDate().equals(
+                        new java.sql.Date(reservation.getAnneeUniversitaire().getTime()).toLocalDate()))
                 .mapToInt(reservation -> reservation.getEtudiants() == null
                         ? 0 : reservation.getEtudiants().size())
                 .sum();

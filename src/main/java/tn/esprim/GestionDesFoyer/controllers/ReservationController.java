@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.format.annotation.DateTimeFormat;
 import tn.esprim.GestionDesFoyer.entities.Reservation;
 import tn.esprim.GestionDesFoyer.services.IReservationService;
 import java.util.Date;
@@ -61,7 +62,7 @@ public class ReservationController {
 
     @Operation(description = "Réservations d'une année universitaire pour une université")
     @GetMapping("/par-annee-universite")
-    public List<Reservation> getParAnneeEtUniversite(@RequestParam Date anneeUniversite,
+    public List<Reservation> getParAnneeEtUniversite(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date anneeUniversite,
                                                      @RequestParam String nomUniversite) {
         return reservationService.getReservationParAnneeUniversitaireEtNomUniversite(
                 anneeUniversite, nomUniversite);

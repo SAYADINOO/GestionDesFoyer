@@ -85,6 +85,6 @@ public class ChambreServiceImpl implements IChambreService {
     }
 
     private Date asDate(LocalDate date) {
-        return Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        return java.sql.Date.valueOf(date);
     }
 }
